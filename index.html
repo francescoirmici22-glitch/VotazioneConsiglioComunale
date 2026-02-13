@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Votazione Online</title>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"></script>
+</head>
+<body style="text-align:center; font-family:Arial; margin-top:50px;">
+
+<h1>Sistema di Votazione</h1>
+
+<input type="text" id="nome" placeholder="Nome e Cognome"><br><br>
+
+<button onclick="vota('Approva')">✅ Approva</button>
+<button onclick="vota('Contrario')">❌ Contrario</button>
+<button onclick="vota('Astenuto')">➖ Astenuto</button>
+
+<h2>Risultati</h2>
+<p>Approva: <span id="approva">0</span></p>
+<p>Contrario: <span id="contrario">0</span></p>
+<p>Astenuto: <span id="astenuto">0</span></p>
+
+<script type="module">
+
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyAdJ2UCoIsPVZ1bjceuFWW485TE58Wz_kU",
+  authDomain: "votazionecc.firebaseapp.com",
+  databaseURL: "https://votazionecc-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "votazionecc",
+  storageBucket: "votazionecc.firebasestorage.app",
+  messagingSenderId: "372161990453",
+  appId: "1:372161990453:web:0c6ea5e0084e7a139a467c"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+
+function vota(tipo) {
+  const nome = document.getElementById("nome").value;
+  if (nome === "") {
+    alert("Inserisci nome e cognome");
+    return;
+  }
+
+  push(ref(database, "voti"), {
+    nome: nome,
+    voto: tipo
+  });
+
+  document.getElementById("nome").value = "";
+}
+
+window.vota = vota;
+
+// Aggiornamento in tempo reale
+onValue(ref(database, "voti"), (snapshot) => {
+  let approva = 0;
+  let contrario = 0;
+  let astenuto = 0;
+
+  snapshot.forEach(child => {
+    const voto = child.val().voto;
+    if (voto === "Approva") approva++;
+    if (voto === "Contrario") contrario++;
+    if (voto === "Astenuto") astenuto++;
+  });
+
+  document.getElementById("approva").textContent = approva;
+  document.getElementById("contrario").textContent = contrario;
+  document.getElementById("astenuto").textContent = astenuto;
+});
+
+</script>
+
+</body>
+</html>
